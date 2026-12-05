@@ -211,29 +211,6 @@ export function PlacesSearchPanel({
           {loading ? "Ищем…" : "Искать"}
         </button>
       </form>
-      {submittedQuery || loading || error ? (
-        <div className={styles.statusLine} aria-live="polite">
-          {loading ? <span role="status">Ищем населённые пункты…</span> : null}
-          {error ? <span role="alert">{error}</span> : null}
-          {!loading && !error && results ? (
-            <>
-              <span>
-                {totalHits > results.length
-                  ? `Показано ${results.length} из ${totalHits}`
-                  : `Найдено: ${totalHits}`}
-                . На карте: {mappedCount}
-              </span>
-              <span
-                className={styles.notMappedCount}
-                title={`Населённых пунктов без координат: ${unmappedCount}`}
-              >
-                <NotOnMapIcon />
-                {unmappedCount}
-              </span>
-            </>
-          ) : null}
-        </div>
-      ) : null}
     </search>
   );
 }
