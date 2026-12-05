@@ -26,6 +26,7 @@ import { useDrawerSwipeDirection } from "./useDrawerSwipeDirection";
 type UnlocatedPlacesProps = {
   url: string;
   selection: AtdFilterSelection;
+  searchResultIds: readonly number[] | null;
 };
 
 function MissingCoordinatesIcon() {
@@ -86,9 +87,13 @@ function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
-export function UnlocatedPlaces({ url, selection }: UnlocatedPlacesProps) {
+export function UnlocatedPlaces({
+  url,
+  selection,
+  searchResultIds,
+}: UnlocatedPlacesProps) {
   const { gubernia, uezd, volost } = selection;
-  const active = unlocatedListActive(selection);
+  const active = unlocatedListActive(selection) || searchResultIds != null;
   const swipeDirection = useDrawerSwipeDirection();
   const listId = useId();
   const [catalog, setCatalog] = useState<UnlocatedPlace[] | null>(null);
@@ -135,8 +140,12 @@ export function UnlocatedPlaces({ url, selection }: UnlocatedPlacesProps) {
     if (!catalog) {
       return [];
     }
-    return filterUnlocatedPlaces(catalog, { gubernia, uezd, volost });
-  }, [catalog, gubernia, uezd, volost]);
+    return filterUnlocatedPlaces(
+      catalog,
+      { gubernia, uezd, volost },
+      searchResultIds,
+    );
+  }, [catalog, gubernia, uezd, volost, searchResultIds]);
 
   const normalizedQuery = query.trim().toLocaleLowerCase("ru");
   const shown = useMemo(() => {
@@ -158,7 +167,8 @@ export function UnlocatedPlaces({ url, selection }: UnlocatedPlacesProps) {
     return null;
   }
 
-  const scope = unlocatedScopeLabel({ gubernia, uezd, volost });
+  const scope =
+    unlocatedScopeLabel({ gubernia, uezd, volost }) || "Результаты поиска";
   const countLabel = `${settlementCount(visible.length)} без координат`;
   const drawerDescription = normalizedQuery
     ? `Найдено ${shown.length} из ${visible.length}`

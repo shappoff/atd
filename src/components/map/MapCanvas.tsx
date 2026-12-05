@@ -76,7 +76,11 @@ export function MapCanvas({
           />
         }
       />
-      <UnlocatedPlaces url={unlocatedUrl} selection={selection} />
+      <UnlocatedPlaces
+        url={unlocatedUrl}
+        selection={selection}
+        searchResultIds={searchResultIds}
+      />
       <PlacesClusterLayer
         dataUrl={placesUrl}
         filter={selection}

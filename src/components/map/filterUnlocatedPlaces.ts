@@ -22,13 +22,18 @@ export function unlocatedPathKeys(place: Pick<PlaceDetails, "atd">): string[] {
 export function filterUnlocatedPlaces(
   places: readonly UnlocatedPlace[],
   selection: AtdFilterSelection,
+  searchResultIds: readonly number[] | null = null,
 ): UnlocatedPlace[] {
-  if (!unlocatedListActive(selection)) {
+  if (!unlocatedListActive(selection) && searchResultIds == null) {
     return [];
   }
 
-  const matched = places.filter((place) =>
-    featurePathsMatch(place.paths, selection),
+  const searchResultRows =
+    searchResultIds == null ? null : new Set(searchResultIds);
+  const matched = places.filter(
+    (place) =>
+      (searchResultRows == null || searchResultRows.has(place.row)) &&
+      featurePathsMatch(place.paths, selection),
   );
   matched.sort(
     (left, right) =>
